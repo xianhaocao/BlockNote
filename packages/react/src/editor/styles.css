@@ -299,3 +299,16 @@ em-emoji-picker {
   max-height: 100%;
   z-index: 11000;
 }
+
+/* Block Virtualization styling */
+.bn-block-hidden {
+  display: none;
+}
+
+.bn-block-visible {
+  display: block;
+}
+
+.bn-block-outer[data-virtualization-enabled="true"] {
+  transition: opacity 0.15s ease-in-out;
+}

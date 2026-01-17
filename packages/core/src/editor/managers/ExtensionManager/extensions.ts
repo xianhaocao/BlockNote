@@ -12,6 +12,7 @@ import { createPasteFromClipboardExtension } from "../../../api/clipboard/fromCl
 import { createCopyToClipboardExtension } from "../../../api/clipboard/toClipboard/copyExtension.js";
 import {
   BlockChangeExtension,
+  BlockVirtualizationExtension,
   DropCursorExtension,
   FilePanelExtension,
   FormattingToolbarExtension,
@@ -119,6 +120,7 @@ export function getDefaultTiptapExtensions(
     BlockContainer.configure({
       editor: editor,
       domAttributes: options.domAttributes,
+      virtualizationEnabled: options.virtualization?.enabled,
     }),
     KeyboardShortcutsExtension.configure({
       editor: editor,
@@ -188,7 +190,6 @@ export function getDefaultExtensions(
   if (options.collaboration) {
     extensions.push(CollaborationExtension(options.collaboration));
   } else {
-    // YUndo is not compatible with ProseMirror's history plugin
     extensions.push(HistoryExtension());
   }
 
@@ -198,6 +199,16 @@ export function getDefaultExtensions(
 
   if (options.animations !== false) {
     extensions.push(PreviousBlockTypeExtension());
+  }
+
+  if (options.virtualization?.enabled) {
+    extensions.push(
+      BlockVirtualizationExtension.configure({
+        enabled: true,
+        rootMargin: options.virtualization.rootMargin || "200px",
+        threshold: options.virtualization.threshold || 0.1,
+      })
+    );
   }
 
   return extensions;

@@ -114,8 +114,11 @@ export * from "./components/Comments/ThreadsSidebar.js";
 export * from "./components/Comments/useThreads.js";
 export * from "./components/Comments/useUsers.js";
 
+export * from "./components/VirtualizedBlockNoteView.js";
+
 export * from "./hooks/useActiveStyles.js";
 export * from "./hooks/useBlockNoteEditor.js";
+export * from "./hooks/useBlockVirtualization.js";
 export * from "./hooks/useCreateBlockNote.js";
 export * from "./hooks/useEditorChange.js";
 export * from "./hooks/useEditorSelectionBoundingBox.js";

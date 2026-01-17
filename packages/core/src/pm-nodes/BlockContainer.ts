@@ -19,6 +19,7 @@ const BlockAttributes: Record<string, string> = {
 export const BlockContainer = Node.create<{
   domAttributes?: BlockNoteDOMAttributes;
   editor: BlockNoteEditor<any, any, any>;
+  virtualizationEnabled?: boolean;
 }>({
   name: "blockContainer",
   group: "blockGroupChild bnBlock",
@@ -72,6 +73,11 @@ export const BlockContainer = Node.create<{
     const block = document.createElement("div");
     block.className = mergeCSSClasses("bn-block", blockHTMLAttributes.class);
     block.setAttribute("data-node-type", this.name);
+    
+    if (this.options.virtualizationEnabled) {
+      block.setAttribute("data-virtualization-enabled", "true");
+    }
+    
     for (const [attribute, value] of Object.entries(blockHTMLAttributes)) {
       if (attribute !== "class") {
         block.setAttribute(attribute, value);

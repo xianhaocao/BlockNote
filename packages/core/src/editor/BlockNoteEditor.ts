@@ -229,6 +229,30 @@ export interface BlockNoteEditorOptions<
   tabBehavior?: "prefer-navigate-ui" | "prefer-indent";
 
   /**
+   * Enables block virtualization to improve performance with large documents.
+   * When enabled, only blocks that are visible or near the viewport are rendered.
+   *
+   * @default false
+   */
+  virtualization?: {
+    /**
+     * Whether to enable virtualization.
+     * @default false
+     */
+    enabled?: boolean;
+    /**
+     * The margin around the viewport in which blocks should be pre-rendered.
+     * @default "200px"
+     */
+    rootMargin?: string;
+    /**
+     * The threshold for considering a block as visible (0 to 1).
+     * @default 0.1
+     */
+    threshold?: number;
+  };
+
+  /**
    * Allows enabling / disabling features of tables.
    *
    * See [Tables](https://www.blocknotejs.org/docs/editor-basics/document-structure#tables) for more info.

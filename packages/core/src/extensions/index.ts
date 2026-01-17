@@ -1,4 +1,5 @@
 export * from "./BlockChange/BlockChange.js";
+export * from "./BlockVirtualization/BlockVirtualization.js";
 export * from "./Collaboration/ForkYDoc.js";
 export * from "./Collaboration/schemaMigration/SchemaMigration.js";
 export * from "./Collaboration/YCursorPlugin.js";

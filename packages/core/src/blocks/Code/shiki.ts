@@ -16,14 +16,8 @@ export function lazyShikiPlugin(options: CodeBlockOptions) {
   };
 
   let highlighter: HighlighterGeneric<any, any> | undefined;
-let parser: Parser | undefined;
-let hasWarned = false;
-
-// Get current color scheme from DOM
-const getColorScheme = (): string => {
-  const container = document.querySelector('[data-color-scheme]') as HTMLElement;
-  return container?.getAttribute('data-color-scheme') || 'light';
-};
+  let parser: Parser | undefined;
+  let hasWarned = false;
 
 const lazyParser: Parser = (parserOptions) => {
   if (!options.createHighlighter) {
@@ -49,7 +43,9 @@ const lazyParser: Parser = (parserOptions) => {
   }
 
   const language = getLanguageId(options, parserOptions.language!);
-  const colorScheme = getColorScheme();
+  // Get color scheme from editor container
+  const container = document.querySelector('[data-color-scheme]') as HTMLElement;
+  const colorScheme = container?.getAttribute('data-color-scheme') || 'light';
   const theme = colorScheme === 'dark' ? 'github-dark' : 'github-light';
 
   if (
@@ -74,7 +70,7 @@ const lazyParser: Parser = (parserOptions) => {
   }
 
   return parser(parserOptions);
-  };
+};
 
   const highlightPlugin = createHighlightPlugin({
     parser: lazyParser,
@@ -84,21 +80,52 @@ const lazyParser: Parser = (parserOptions) => {
 
   // Plugin to observe color scheme changes and re-parse code blocks
   const colorSchemePlugin = new Plugin({
-    view: () => {
+    view: (view) => {
       let currentColorScheme: string | null = null;
+      let observer: MutationObserver | null = null;
+      
+      const container = view.dom.closest('[data-color-scheme]') as HTMLElement;
+      
+      if (container) {
+        observer = new MutationObserver((mutations) => {
+          for (const mutation of mutations) {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'data-color-scheme') {
+              const newColorScheme = container.getAttribute('data-color-scheme');
+              
+              if (newColorScheme && newColorScheme !== currentColorScheme) {
+                currentColorScheme = newColorScheme;
+                
+                // Clear the parser to force it to be recreated with the new theme
+                parser = undefined;
+                
+                // Also clear the global parser cache
+                if (globalThisForShiki) {
+                  delete globalThisForShiki[shikiParserSymbol];
+                }
+                
+                // Force re-highlighting by re-setting the highlight plugin's state
+                // We need to invalidate the cached decorations
+                const highlightState = view.state.plugins.find(p => p.spec?.props?.decorations)?.getState(view.state);
+                if (highlightState && typeof highlightState.invalidate === 'function') {
+                  highlightState.invalidate();
+                }
+                
+                // Trigger a re-render by dispatching a transaction
+                view.dispatch(view.state.tr);
+              }
+            }
+          }
+        });
+        
+        observer.observe(container, {
+          attributes: true,
+          attributeFilter: ['data-color-scheme']
+        });
+      }
       
       return {
-        update: (view) => {
-          // Check for color scheme change
-          const container = view.dom.closest('[data-color-scheme]') as HTMLElement;
-          const colorScheme = container?.getAttribute('data-color-scheme');
-          
-          if (colorScheme && colorScheme !== currentColorScheme) {
-            currentColorScheme = colorScheme;
-            
-            // Trigger re-render of all code blocks
-            view.dispatch(view.state.tr.setMeta("highlight", { force: true }));
-          }
+        destroy: () => {
+          observer?.disconnect();
         }
       };
     }

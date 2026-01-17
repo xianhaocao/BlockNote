@@ -31,7 +31,11 @@ import {
   BlockNoteViewContext,
   useBlockNoteViewContext,
 } from "./BlockNoteViewContext.js";
-import { Portals, getContentComponent } from "./EditorContent.js";
+import {
+  Portals,
+  VirtualizedPortals,
+  getContentComponent,
+} from "./EditorContent.js";
 import { ElementRenderer } from "./ElementRenderer.js";
 
 import "./styles.css";
@@ -300,9 +304,26 @@ export const BlockNoteViewEditor = (props: {
     [editor, portalManager, props.editable],
   );
 
+  // Check if virtualization is enabled
+  const virtualizationEnabled = useMemo(() => {
+    try {
+      // Check if the virtualization extension is loaded and enabled
+      const extensions = editor._tiptapEditor.extensionManager.extensions;
+      return extensions.some(
+        (ext) => ext.name === "virtualization" && ext.options?.enabled !== false
+      );
+    } catch (e) {
+      return false;
+    }
+  }, [editor]);
+
   return (
     <>
-      <Portals contentComponent={portalManager} />
+      {virtualizationEnabled ? (
+        <VirtualizedPortals contentComponent={portalManager} editor={editor} />
+      ) : (
+        <Portals contentComponent={portalManager} />
+      )}
       <ContentEditableElement {...ctx.editorProps} {...props} mount={mount} />
       {/* Renders the UI elements such as formatting toolbar, etc, unless they have been explicitly disabled  in defaultUIProps */}
       <BlockNoteDefaultUI {...ctx.defaultUIProps} />

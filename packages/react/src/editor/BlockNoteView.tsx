@@ -33,12 +33,20 @@ import {
 } from "./BlockNoteViewContext.js";
 import { Portals, getContentComponent } from "./EditorContent.js";
 import { ElementRenderer } from "./ElementRenderer.js";
+import { VirtualScrollEditor } from "../extensions/VirtualScrollExtension.js";
 
 import "./styles.css";
 
 const emptyFn = () => {
   // noop
 };
+
+export interface VirtualScrollOptions {
+  enabled: boolean;
+  itemHeight?: number;
+  overscan?: number;
+  threshold?: number;
+}
 
 export type BlockNoteViewProps<
   BSchema extends BlockSchema,
@@ -90,6 +98,13 @@ export type BlockNoteViewProps<
   children?: ReactNode;
 
   ref?: Ref<HTMLDivElement> | undefined; // only here to get types working with the generics. Regular form doesn't work
+
+  /**
+   * Enable virtual scrolling to improve performance with large documents.
+   * Only renders blocks in the visible viewport, reducing DOM nodes and improving scrolling performance.
+   * @default { enabled: false }
+   */
+  virtualScroll?: VirtualScrollOptions;
 } & BlockNoteDefaultUIProps;
 
 function BlockNoteViewComponent<
@@ -122,6 +137,7 @@ function BlockNoteViewComponent<
     comments,
     autoFocus,
     renderEditor = true,
+    virtualScroll,
     ...rest
   } = props;
 
@@ -195,6 +211,8 @@ function BlockNoteViewComponent<
     comments,
   ]);
 
+  const enableVirtualScroll = virtualScroll?.enabled;
+
   return (
     <BlockNoteContext.Provider value={blockNoteContext}>
       <BlockNoteViewContext.Provider value={blockNoteViewContextValue}>
@@ -204,6 +222,7 @@ function BlockNoteViewComponent<
           renderEditor={renderEditor}
           editable={editable}
           editorColorScheme={editorColorScheme}
+          enableVirtualScroll={enableVirtualScroll}
           ref={ref}
           {...rest}
         >
@@ -225,23 +244,30 @@ const BlockNoteViewContainer = React.forwardRef<
     editable?: boolean;
     editorColorScheme: "light" | "dark";
     children: ReactNode;
+    enableVirtualScroll?: boolean;
   } & Omit<
     HTMLAttributes<HTMLDivElement>,
     "onChange" | "onSelectionChange" | "children"
   >
 >(
   (
-    { className, renderEditor, editable, editorColorScheme, children, ...rest },
+    { className, renderEditor, editable, editorColorScheme, children, enableVirtualScroll, ...rest },
     ref,
   ) => (
     <div
-      className={mergeCSSClasses("bn-container", editorColorScheme, className)}
+      className={mergeCSSClasses(
+        "bn-container",
+        editorColorScheme,
+        className,
+        enableVirtualScroll && "bn-virtual-scroll-enabled"
+      )}
       data-color-scheme={editorColorScheme}
+      data-virtual-scroll={enableVirtualScroll ? "true" : "false"}
       {...rest}
       ref={ref}
     >
       {renderEditor ? (
-        <BlockNoteViewEditor editable={editable}>
+        <BlockNoteViewEditor editable={editable} enableVirtualScroll={enableVirtualScroll}>
           {children}
         </BlockNoteViewEditor>
       ) : (
@@ -272,6 +298,7 @@ export const BlockNoteViewRaw = React.forwardRef(BlockNoteViewComponent) as <
 export const BlockNoteViewEditor = (props: {
   editable?: boolean;
   children?: ReactNode;
+  enableVirtualScroll?: boolean;
 }) => {
   const ctx = useBlockNoteViewContext()!;
   const editor = useBlockNoteEditor();
@@ -300,7 +327,7 @@ export const BlockNoteViewEditor = (props: {
     [editor, portalManager, props.editable],
   );
 
-  return (
+  const editorContent = (
     <>
       <Portals contentComponent={portalManager} />
       <ContentEditableElement {...ctx.editorProps} {...props} mount={mount} />
@@ -310,6 +337,16 @@ export const BlockNoteViewEditor = (props: {
       {props.children}
     </>
   );
+
+  if (props.enableVirtualScroll) {
+    return (
+      <VirtualScrollEditor editor={editor} enabled={true}>
+        {editorContent}
+      </VirtualScrollEditor>
+    );
+  }
+
+  return editorContent;
 };
 
 /**

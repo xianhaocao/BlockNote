@@ -171,7 +171,7 @@ export const createCodeBlockSpec = createBlockSpec(
     return [
       createExtension({
         key: "code-block-highlighter",
-        prosemirrorPlugins: [lazyShikiPlugin(options)],
+        prosemirrorPlugins: [...lazyShikiPlugin(options)],
       }),
       createExtension({
         key: "code-block-keyboard-shortcuts",

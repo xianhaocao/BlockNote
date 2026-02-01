@@ -98,6 +98,39 @@ const createHighlighter = /* @__PURE__ */ createdBundledHighlighter<
   langs: bundledLanguages,
   themes: bundledThemes,
   engine: () => createJavaScriptRegexEngine(),
+  defaultTheme: 'github-light',
+  // Add support for dynamic theme switching
+  setTheme: (theme: BundledTheme) => {
+    // This function will be called to switch themes
+    if (typeof window !== 'undefined') {
+      document.documentElement.setAttribute('data-code-theme', theme);
+      
+      // Determine if this is a light or dark theme
+      const isDarkTheme = theme === 'github-dark';
+      document.documentElement.setAttribute('data-color-scheme', isDarkTheme ? 'dark' : 'light');
+      
+      // Trigger a re-render of all code blocks
+      const codeBlocks = document.querySelectorAll('pre[data-theme]');
+      codeBlocks.forEach((block) => {
+        const currentTheme = block.getAttribute('data-theme');
+        if (currentTheme) {
+          // Update the theme attribute
+          block.setAttribute('data-theme', isDarkTheme ? 'dark' : 'light');
+          
+          // Force re-highlighting by toggling a class
+          block.classList.add('code-theme-updating');
+          setTimeout(() => {
+            block.classList.remove('code-theme-updating');
+          }, 10);
+        }
+      });
+      
+      // Notify other components about the theme change
+      window.dispatchEvent(new CustomEvent('code-theme-change', { 
+        detail: { theme: isDarkTheme ? 'dark' : 'light' } 
+      }));
+    }
+  }
 });
 
 export { createHighlighter };

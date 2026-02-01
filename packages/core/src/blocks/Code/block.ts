@@ -111,9 +111,41 @@ export const createCodeBlockSpec = createBlockSpec(
       const wrapper = document.createDocumentFragment();
       const pre = document.createElement("pre");
       const code = document.createElement("code");
+      
+      // Add theme attribute to the pre element for dynamic theming
+      if (typeof window !== 'undefined') {
+        const colorScheme = document.documentElement.getAttribute('data-color-scheme') || 
+                           document.querySelector('.bn-container')?.getAttribute('data-color-scheme') ||
+                           (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        pre.setAttribute('data-theme', colorScheme);
+      }
+      
       pre.appendChild(code);
 
       let removeSelectChangeListener = undefined;
+      let removeThemeChangeListener = undefined;
+
+      if (typeof window !== 'undefined') {
+        // Listen for theme changes and update the code block
+        const handleThemeChange = (event: CustomEvent) => {
+          const { theme } = event.detail;
+          pre.setAttribute('data-theme', theme);
+          
+          // Force re-rendering of the code block content
+          const content = block.content;
+          editor.updateBlock(block.id, { content: [] });
+          
+          // Small delay to ensure the theme change is applied
+          setTimeout(() => {
+            editor.updateBlock(block.id, { content });
+          }, 10);
+        };
+        
+        window.addEventListener('code-theme-change', handleThemeChange as EventListener);
+        removeThemeChangeListener = () => {
+          window.removeEventListener('code-theme-change', handleThemeChange as EventListener);
+        };
+      }
 
       if (options.supportedLanguages) {
         const select = document.createElement("select");
@@ -152,6 +184,7 @@ export const createCodeBlockSpec = createBlockSpec(
         contentDOM: code,
         destroy: () => {
           removeSelectChangeListener?.();
+          removeThemeChangeListener?.();
         },
       };
     },

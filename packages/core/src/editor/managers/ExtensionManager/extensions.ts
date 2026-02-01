@@ -25,6 +25,7 @@ import {
   SuggestionMenu,
   TableHandlesExtension,
   TrailingNodeExtension,
+  VirtualScrollExtension,
 } from "../../../extensions/index.js";
 import {
   DEFAULT_LINK_PROTOCOL,
@@ -173,6 +174,7 @@ export function getDefaultExtensions(
 ) {
   const extensions = [
     BlockChangeExtension(),
+    VirtualScrollExtension(),
     DropCursorExtension(options),
     FilePanelExtension(options),
     FormattingToolbarExtension(options),

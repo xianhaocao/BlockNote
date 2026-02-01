@@ -198,19 +198,109 @@ export function addNodeAndExtensionsToSpec<
           const blockContentDOMAttributes =
             this.options.domAttributes?.blockContent || {};
 
-          const nodeView = blockImplementation.render.call(
-            { blockContentDOMAttributes, props, renderType: "nodeView" },
-            block as any,
-            editor as any,
-          );
+          // Check if virtual scrolling is enabled
+          const virtualScrollExtension = editor.getExtension("virtualScroll");
+          const isVirtualScrollEnabled = virtualScrollExtension?.store?.state?.enabled ?? false;
 
-          if (blockImplementation.meta?.selectable === false) {
-            applyNonSelectableBlockFix(nodeView, this.editor);
+          // Create a wrapper element that can switch between placeholder and full content
+          const wrapper = document.createElement("div");
+          wrapper.className = "bn-block-virtual-wrapper";
+          wrapper.setAttribute("data-block-id", block.id);
+
+          let currentNodeView: ReturnType<typeof blockImplementation.render.call> | null = null;
+          let isCurrentlyVisible = !isVirtualScrollEnabled;
+
+          const renderFullContent = () => {
+            if (currentNodeView) {
+              return;
+            }
+
+            const nodeView = blockImplementation.render.call(
+              { blockContentDOMAttributes, props, renderType: "nodeView" },
+              block as any,
+              editor as any,
+            );
+
+            currentNodeView = nodeView;
+            wrapper.innerHTML = "";
+            wrapper.appendChild(nodeView.dom);
+
+            if (blockImplementation.meta?.selectable === false) {
+              applyNonSelectableBlockFix(nodeView, this.editor);
+            }
+          };
+
+          const renderPlaceholder = () => {
+            if (!currentNodeView) {
+              const placeholder = document.createElement("div");
+              placeholder.className = "bn-block-placeholder";
+              placeholder.setAttribute("data-content-type", blockConfig.type);
+              placeholder.style.minHeight = "24px";
+              placeholder.style.height = "100%";
+              wrapper.innerHTML = "";
+              wrapper.appendChild(placeholder);
+              return;
+            }
+
+            if (currentNodeView.destroy) {
+              currentNodeView.destroy();
+            }
+            currentNodeView = null;
+
+            const placeholder = document.createElement("div");
+            placeholder.className = "bn-block-placeholder";
+            placeholder.setAttribute("data-content-type", blockConfig.type);
+            placeholder.style.minHeight = "24px";
+            placeholder.style.height = "100%";
+            wrapper.innerHTML = "";
+            wrapper.appendChild(placeholder);
+          };
+
+          // Initial render based on visibility
+          if (isVirtualScrollEnabled) {
+            const isVisible = virtualScrollExtension.isBlockVisible?.(block.id) ?? true;
+            isCurrentlyVisible = isVisible;
+
+            if (isVisible) {
+              renderFullContent();
+            } else {
+              renderPlaceholder();
+            }
+
+            // Subscribe to visibility changes
+            if (virtualScrollExtension.store) {
+              virtualScrollExtension.store.subscribe(() => {
+                const nowVisible = virtualScrollExtension.isBlockVisible?.(block.id) ?? true;
+
+                if (nowVisible !== isCurrentlyVisible) {
+                  isCurrentlyVisible = nowVisible;
+                  if (nowVisible) {
+                    renderFullContent();
+                  } else {
+                    renderPlaceholder();
+                  }
+                }
+              });
+            }
+          } else {
+            renderFullContent();
           }
 
-          // See explanation for why `update` is not implemented for NodeViews
-          // https://github.com/TypeCellOS/BlockNote/pull/1904#discussion_r2313461464
-          return nodeView;
+          return {
+            dom: wrapper,
+            contentDOM: currentNodeView?.contentDOM,
+            destroy() {
+              if (currentNodeView?.destroy) {
+                currentNodeView.destroy();
+              }
+            },
+            stopEvent(event) {
+              if (blockImplementation.meta?.selectable === false && currentNodeView?.stopEvent) {
+                return currentNodeView.stopEvent(event);
+              }
+              return false;
+            },
+          };
         };
       },
     });

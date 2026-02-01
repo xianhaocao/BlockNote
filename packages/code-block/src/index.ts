@@ -201,5 +201,10 @@ export const codeBlockOptions = {
     createHighlighter({
       themes: ["github-dark", "github-light"],
       langs: [],
+      defaultTheme: 'github-light', // Default theme for light mode
+      theme: {
+        light: 'github-light', // Light theme for day mode
+        dark: 'github-dark'     // Dark theme for night mode
+      }
     }),
 } satisfies CodeBlockOptions;

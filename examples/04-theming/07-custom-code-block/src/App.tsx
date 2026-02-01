@@ -3,11 +3,12 @@ import "@blocknote/core/fonts/inter.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import "@blocknote/mantine/style.css";
 import { useCreateBlockNote } from "@blocknote/react";
-// Bundle created from `npx shiki-codegen --langs typescript,javascript,react --themes light-plus,dark-plus --engine javascript --precompiled ./shiki.bundle.ts`
 import { createHighlighter } from "./shiki.bundle";
+import { useState } from "react";
 
 export default function App() {
-  // Creates a new editor instance.
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
   const editor = useCreateBlockNote({
     schema: BlockNoteSchema.create().extend({
       blockSpecs: {
@@ -27,12 +28,15 @@ export default function App() {
               name: "Vue",
             },
           },
-          // This creates a highlighter, it can be asynchronous to load it afterwards
           createHighlighter: () =>
             createHighlighter({
               themes: ["dark-plus", "light-plus"],
               langs: [],
             }),
+          themes: {
+            light: "light-plus",
+            dark: "dark-plus",
+          },
         }),
       },
     }),
@@ -76,5 +80,28 @@ export default function App() {
   });
 
   // Renders the editor instance using a React component.
-  return <BlockNoteView editor={editor} />;
+  return (
+    <div data-color-scheme={theme} style={{ padding: "20px" }}>
+      <div style={{ marginBottom: "20px" }}>
+        <button
+          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          style={{
+            padding: "10px 20px",
+            fontSize: "16px",
+            cursor: "pointer",
+            backgroundColor: theme === "light" ? "#333" : "#fff",
+            color: theme === "light" ? "#fff" : "#333",
+            border: "1px solid #ccc",
+            borderRadius: "4px",
+          }}
+        >
+          切换到{theme === "light" ? "暗色" : "亮色"}主题
+        </button>
+        <span style={{ marginLeft: "10px" }}>
+          当前主题: {theme === "light" ? "亮色" : "暗色"}
+        </span>
+      </div>
+      <BlockNoteView editor={editor} theme={theme} />
+    </div>
+  );
 }

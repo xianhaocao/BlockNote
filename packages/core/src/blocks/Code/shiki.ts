@@ -8,6 +8,19 @@ export const shikiHighlighterPromiseSymbol = Symbol.for(
   "blocknote.shikiHighlighterPromise",
 );
 
+function getColorScheme(): "light" | "dark" {
+  const editorElement = document.querySelector("[data-color-scheme]");
+  if (editorElement) {
+    const scheme = editorElement.getAttribute("data-color-scheme");
+    if (scheme === "light" || scheme === "dark") {
+      return scheme;
+    }
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 export function lazyShikiPlugin(options: CodeBlockOptions) {
   const globalThisForShiki = globalThis as {
     [shikiHighlighterPromiseSymbol]?: Promise<HighlighterGeneric<any, any>>;
@@ -15,7 +28,8 @@ export function lazyShikiPlugin(options: CodeBlockOptions) {
   };
 
   let highlighter: HighlighterGeneric<any, any> | undefined;
-  let parser: Parser | undefined;
+  let lightParser: Parser | undefined;
+  let darkParser: Parser | undefined;
   let hasWarned = false;
   const lazyParser: Parser = (parserOptions) => {
     if (!options.createHighlighter) {
@@ -55,14 +69,35 @@ export function lazyShikiPlugin(options: CodeBlockOptions) {
       return highlighter.loadLanguage(language);
     }
 
-    if (!parser) {
-      parser =
-        globalThisForShiki[shikiParserSymbol] ||
-        createParser(highlighter as any);
-      globalThisForShiki[shikiParserSymbol] = parser;
+    const colorScheme = getColorScheme();
+    const themeName = options.themes?.[colorScheme];
+
+    if (themeName) {
+      if (colorScheme === "light") {
+        if (!lightParser) {
+          lightParser = createParser(highlighter as any, {
+            theme: themeName,
+          });
+        }
+        return lightParser(parserOptions);
+      } else {
+        if (!darkParser) {
+          darkParser = createParser(highlighter as any, {
+            theme: themeName,
+          });
+        }
+        return darkParser(parserOptions);
+      }
     }
 
-    return parser(parserOptions);
+    if (!lightParser) {
+      lightParser =
+        globalThisForShiki[shikiParserSymbol] ||
+        createParser(highlighter as any);
+      globalThisForShiki[shikiParserSymbol] = lightParser;
+    }
+
+    return lightParser(parserOptions);
   };
 
   return createHighlightPlugin({

@@ -49,6 +49,21 @@ export type CodeBlockOptions = {
    * The highlighter to use for code blocks.
    */
   createHighlighter?: () => Promise<HighlighterGeneric<any, any>>;
+  /**
+   * The themes to use for syntax highlighting based on the editor's color scheme.
+   * When provided, the code block will automatically switch between light and dark themes
+   * based on the editor's `data-color-scheme` attribute.
+   *
+   * @example
+   * {
+   *   light: "light-plus",
+   *   dark: "dark-plus",
+   * }
+   */
+  themes?: {
+    light?: string;
+    dark?: string;
+  };
 };
 
 export type CodeBlockConfig = ReturnType<typeof createCodeBlockConfig>;

@@ -136,4 +136,6 @@ export * from "./schema/ReactStyleSpec.js";
 export * from "./util/elementOverflow.js";
 export * from "./util/mergeRefs.js";
 
+export * from "./components/VirtualizedEditor/index.js";
+
 export * from "./components/SuggestionMenu/hooks/useSuggestionMenuKeyboardHandler.js";

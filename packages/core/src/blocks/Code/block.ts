@@ -49,6 +49,42 @@ export type CodeBlockOptions = {
    * The highlighter to use for code blocks.
    */
   createHighlighter?: () => Promise<HighlighterGeneric<any, any>>;
+  /**
+   * The theme to use for syntax highlighting.
+   * Can be a single theme name, or an object with light and dark themes.
+   * When providing both light and dark themes, the code block will automatically
+   * switch based on the user's system preference or data-theme attribute.
+   *
+   * @example
+   * // Single theme
+   * theme: "github-light"
+   *
+   * @example
+   * // Auto-switching themes
+   * theme: {
+   *   light: "github-light",
+   *   dark: "github-dark"
+   * }
+   */
+  theme?:
+    | string
+    | {
+        light: string;
+        dark: string;
+      };
+  /**
+   * A function that returns the current theme name to use for syntax highlighting.
+   * This allows for dynamic theme switching based on application state.
+   * If provided, this takes precedence over the `theme` option.
+   *
+   * @example
+   * getTheme: () => {
+   *   // Check for data-theme attribute on document or html element
+   *   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+   *   return isDark ? "github-dark" : "github-light";
+   * }
+   */
+  getTheme?: () => string;
 };
 
 export type CodeBlockConfig = ReturnType<typeof createCodeBlockConfig>;
@@ -168,10 +204,13 @@ export const createCodeBlockSpec = createBlockSpec(
     },
   }),
   (options) => {
+    const shikiPlugins = lazyShikiPlugin(options);
     return [
       createExtension({
         key: "code-block-highlighter",
-        prosemirrorPlugins: [lazyShikiPlugin(options)],
+        prosemirrorPlugins: Array.isArray(shikiPlugins)
+          ? shikiPlugins
+          : [shikiPlugins],
       }),
       createExtension({
         key: "code-block-keyboard-shortcuts",

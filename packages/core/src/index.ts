@@ -25,6 +25,7 @@ export * from "./util/table.js";
 export * from "./util/typescript.js";
 
 export type { CodeBlockOptions } from "./blocks/Code/block.js";
+export { refreshCodeBlockTheme } from "./blocks/Code/shiki.js";
 export { assertEmpty, UnreachableCaseError } from "./util/typescript.js";
 
 export * from "./util/EventEmitter.js";

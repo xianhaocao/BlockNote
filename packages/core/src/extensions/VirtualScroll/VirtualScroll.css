@@ -1,0 +1,64 @@
+/**
+ * Virtual Scroll Extension Styles
+ *
+ * These styles support the virtual scrolling functionality for large documents.
+ */
+
+/* 虚拟滚动启用时的编辑器容器 */
+.bn-virtual-scroll-enabled {
+  /* 确保编辑器容器有正确的定位上下文 */
+  position: relative;
+}
+
+/* 虚拟滚动隐藏的块 */
+.bn-block-virtual-hidden {
+  /* 保持布局占位但隐藏内容 */
+  position: relative;
+  overflow: hidden !important;
+
+  /* 视觉提示 */
+  background: linear-gradient(
+    90deg,
+    rgba(200, 200, 200, 0.1) 0%,
+    rgba(200, 200, 200, 0.05) 50%,
+    rgba(200, 200, 200, 0.1) 100%
+  );
+  background-size: 200% 100%;
+  animation: bn-virtual-scroll-placeholder 2s ease-in-out infinite;
+}
+
+/* 占位符动画 */
+@keyframes bn-virtual-scroll-placeholder {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* 隐藏块内的内容 */
+.bn-block-virtual-hidden > * {
+  display: none !important;
+}
+
+/* 确保块在虚拟滚动模式下保持正确的边距 */
+.bn-virtual-scroll-enabled .bn-block-outer {
+  transition: height 0.2s ease-out;
+}
+
+/* 可编辑区域在虚拟滚动模式下的特殊处理 */
+.bn-virtual-scroll-enabled .ProseMirror {
+  /* 确保光标可以正确显示在隐藏的块上 */
+  caret-color: transparent;
+}
+
+.bn-virtual-scroll-enabled .ProseMirror-focused {
+  caret-color: auto;
+}
+
+/* 确保选中的块即使在虚拟滚动模式下也能正确显示 */
+.bn-block-virtual-hidden.ProseMirror-selectednode {
+  opacity: 0.5 !important;
+  background: rgba(100, 160, 255, 0.1);
+}

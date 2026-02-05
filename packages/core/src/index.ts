@@ -37,6 +37,9 @@ export * from "./api/nodeConversions/blockToNode.js";
 export * from "./api/nodeConversions/nodeToBlock.js";
 export * from "./extensions/tiptap-extensions/UniqueID/UniqueID.js";
 
+// Extensions
+export * from "./extensions/VirtualScroll/index.js";
+
 // for server-util (TODO: maybe move):
 export * from "./api/exporters/markdown/markdownExporter.js";
 export * from "./api/parsers/html/parseHTML.js";

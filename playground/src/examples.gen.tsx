@@ -305,6 +305,27 @@
         "readme": "This example shows how to render the BlockNote editor inside a Shadow DOM.\n\n**Relevant Docs:**\n\n- [Editor Setup](/docs/getting-started/editor-setup)"
       },
       {
+        "projectSlug": "virtual-scroll",
+        "fullSlug": "basic/virtual-scroll",
+        "pathFromRoot": "examples/01-basic/15-virtual-scroll",
+        "config": {
+          "playground": true,
+          "docs": true,
+          "author": "blocknote-team",
+          "tags": [
+            "Basic",
+            "Performance",
+            "Virtual Scroll"
+          ]
+        },
+        "title": "Virtual Scroll Example",
+        "group": {
+          "pathFromRoot": "examples/01-basic",
+          "slug": "basic"
+        },
+        "readme": "This example demonstrates the virtual scroll feature in BlockNote, which improves performance when dealing with large documents.\n\n## Features\n\n- **Automatic Activation**: Virtual scrolling automatically activates when the document contains more than the configured threshold of blocks (default: 100).\n- **Configurable Buffer**: The overscan option allows you to render additional blocks above and below the visible area for smoother scrolling.\n- **Performance**: Only visible blocks are fully rendered, significantly reducing DOM elements and improving performance.\n\n## Usage\n\n```typescript\nimport { useCreateBlockNote } from \"@blocknote/react\";\nimport { createVirtualScroll } from \"@blocknote/core\";\n\nconst editor = useCreateBlockNote({\n  extensions: [\n    createVirtualScroll({\n      threshold: 100,  // Enable virtual scroll when block count exceeds 100\n      overscan: 5,     // Render 5 extra blocks above and below the visible area\n      blockHeight: 50, // Estimated height of each block in pixels\n      debug: false,    // Enable debug logging\n    }),\n  ],\n});\n```\n\n## Options\n\n| Option | Type | Default | Description |\n|--------|------|---------|-------------|\n| `threshold` | number | 100 | The minimum number of blocks required to enable virtual scrolling |\n| `overscan` | number | 5 | Number of blocks to render above and below the visible area |\n| `blockHeight` | number | 50 | Estimated height of each block in pixels |\n| `debug` | boolean | false | Enable debug logging to console |\n\n## How It Works\n\n1. The extension uses the Intersection Observer API to detect which blocks are visible in the viewport.\n2. Blocks outside the visible area (plus the overscan buffer) are hidden and replaced with placeholder elements.\n3. When scrolling, the visibility of blocks is updated dynamically.\n4. The document structure and editing capabilities are fully preserved.\n\n## Running the Example\n\n```bash\nnpm install\nnpm run dev\n```\n\nOpen your browser and navigate to the URL shown in the terminal (usually `http://localhost:5173`)."
+      },
+      {
         "projectSlug": "testing",
         "fullSlug": "basic/testing",
         "pathFromRoot": "examples/01-basic/testing",
